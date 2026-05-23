@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>¿Volverá Pels con Beatrissss?</title>
+    <style>
+        :root {
+            --bg-color: #121824;
+            --card-bg: #1e293b;
+            --primary: #3b82f6;
+            --success: #10b981;
+            --danger: #ef4444;
+            --text: #f8fafc;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+        .container {
+            max-width: 600px;
+            width: 100%;
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        }
+        h1 { text-align: center; color: #f59e0b; margin-bottom: 5px; font-size: 1.8em; }
+        .subtitle { text-align: center; color: #94a3b8; font-size: 0.9em; margin-bottom: 25px; }
+        
+        /* Marcador de Probabilidades */
+        .market-status {
+            display: flex;
+            justify-content: space-between;
+            background: #0f172a;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+        }
+        .status-box { text-align: center; width: 48%; }
+        .status-box span { display: block; font-size: 0.85em; color: #94a3b8; text-transform: uppercase; }
+        .status-box strong { font-size: 1.8em; color: var(--text); }
+        
+        /* Tarjetas de Opciones */
+        .options-container { display: flex; gap: 15px; margin-bottom: 25px; }
+        .option-card {
+            flex: 1;
+            background: #0f172a;
+            border: 2px solid #334155;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .option-card:hover { border-color: var(--primary); background: #1e293b; }
+        .option-card.selected { border-color: var(--success); background: rgba(16, 185, 129, 0.1); }
+        .option-title { font-weight: bold; font-size: 1.2em; margin-bottom: 5px; }
+        .option-odds { font-size: 1.6em; font-weight: 800; color: #f59e0b; }
+
+        /* Formulario de Apuesta */
+        .bet-form { background: #0f172a; padding: 20px; border-radius: 10px; }
+        .input-group { display: flex; flex-direction: column; gap: 8px; margin-bottom: 15px; }
+        label { font-size: 0.9em; color: #94a3b8; }
+        input {
+            padding: 12px;
+            border-radius: 6px;
+            border: 1px solid #334155;
+            background: var(--card-bg);
+            color: white;
+            font-size: 1em;
+        }
+        button {
+            width: 100%;
+            background: var(--success);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 6px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        button:hover { background: #059669; }
+
+        /* Historial / Total */
+        .summary { margin-top: 20px; font-size: 0.9em; color: #94a3b8; border-top: 1px solid #334155; padding-top: 15px; }
+        .summary p { display: flex; justify-content: space-between; margin: 5px 0; }
+        .summary strong { color: var(--text); }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>¿Volverá Pels con Beatrissss?</h1>
+    <div class="subtitle">Análisis del mercado dinámico basado en las variables del caso real</div>
+
+    <!-- Panel Superior Dinámico -->
+    <div class="market-status">
+        <div class="status-box">
+            <span>Probabilidad SÍ</span>
+            <strong id="prob-si">38%</strong>
+        </div>
+        <div class="status-box">
+            <span>Probabilidad NO</span>
+            <strong id="prob-no">62%</strong>
+        </div>
+    </div>
+
+    <!-- Selección de cuotas -->
+    <div class="options-container">
+        <div class="option-card" id="btn-si" onclick="selectOption('SI')">
+            <div class="option-title" style="color: var(--success);">SÍ VOLVERÁN</div>
+            <div class="option-odds" id="odds-si">2.38</div>
+        </div>
+        <div class="option-card" id="btn-no" onclick="selectOption('NO')">
+            <div class="option-title" style="color: var(--danger);">NO VOLVERÁN</div>
+            <div class="option-odds" id="odds-no">1.46</div>
+        </div>
+    </div>
+
+    <!-- Formulario para ingresar dinero -->
+    <div class="bet-form">
+        <div class="input-group">
+            <label for="bet-amount">Cantidad a invertir (EUR / Puntos):</label>
+            <input type="number" id="bet-amount" min="1" placeholder="Ej: 10" oninput="calculatePotentialPayout()">
+        </div>
+        <p style="font-size: 0.9em; margin-bottom: 15px;">Ganancia potencial: <strong id="potential-payout" style="color: #f59e0b;">0.00</strong></p>
+        <button onclick="placeBet()">Inyectar Dinero al Mercado</button>
+    </div>
+
+    <!-- Estadísticas de la Casa -->
+    <div class="summary">
+        <p>Total invertido en el SÍ: <strong id="total-si">38.00 €</strong></p>
+        <p>Total invertido en el NO: <strong id="total-no">62.00 €</strong></p>
+        <p>Volumen Total del Mercado: <strong id="total-market">100.00 €</strong></p>
+    </div>
+</div>
+
+<script>
+    // Inicialización con el nuevo mercado base (38 al SI, 62 al NO)
+    let totalInversionSi = 38;
+    let totalInversionNo = 62;
+    let selectedOption = null;
+    const houseMargin = 0.06; // Margen del 6% para la casa de apuestas
+
+    function updateUI() {
+        let totalMarket = totalInversionSi + totalInversionNo;
+        
+        let pctSi = (totalInversionSi / totalMarket) * 100;
+        let pctNo = (totalInversionNo / totalMarket) * 100;
+
+        document.getElementById('prob-si').innerText = pctSi.toFixed(0) + '%';
+        document.getElementById('prob-no').innerText = pctNo.toFixed(0) + '%';
+
+        let oddsSi = (totalMarket * (1 - houseMargin)) / totalInversionSi;
+        let oddsNo = (totalMarket * (1 - houseMargin)) / totalInversionNo;
+
+        oddsSi = Math.max(1.01, oddsSi);
+        oddsNo = Math.max(1.01, oddsNo);
+
+        document.getElementById('odds-si').innerText = oddsSi.toFixed(2);
+        document.getElementById('odds-no').innerText = oddsNo.toFixed(2);
+
+        document.getElementById('total-si').innerText = totalInversionSi.toFixed(2) + ' €';
+        document.getElementById('total-no').innerText = totalInversionNo.toFixed(2) + ' €';
+        document.getElementById('total-market').innerText = totalMarket.toFixed(2) + ' €';
+
+        calculatePotentialPayout();
+    }
+
+    function selectOption(option) {
+        selectedOption = option;
+        document.getElementById('btn-si').classList.remove('selected');
+        document.getElementById('btn-no').classList.remove('selected');
+        
+        if(option === 'SI') {
+            document.getElementById('btn-si').classList.add('selected');
+        } else {
+            document.getElementById('btn-no').classList.add('selected');
+        }
+        calculatePotentialPayout();
+    }
+
+    function calculatePotentialPayout() {
+        let amount = parseFloat(document.getElementById('bet-amount').value) || 0;
+        let payoutElement = document.getElementById('potential-payout');
+        
+        if (!selectedOption || amount <= 0) {
+            payoutElement.innerText = '0.00 €';
+            return;
+        }
+
+        let currentOdds = parseFloat(document.getElementById(selectedOption === 'SI' ? 'odds-si' : 'odds-no').innerText);
+        payoutElement.innerText = (amount * currentOdds).toFixed(2) + ' €';
+    }
+
+    function placeBet() {
+        let amount = parseFloat(document.getElementById('bet-amount').value);
+        
+        if (!selectedOption) {
+            alert("Por favor, selecciona primero una opción: SÍ o NO.");
+            return;
+        }
+        if (isNaN(amount) || amount <= 0) {
+            alert("Por favor, introduce una cantidad válida de dinero.");
+            return;
+        }
+
+        if (selectedOption === 'SI') {
+            totalInversionSi += amount;
+        } else {
+            totalInversionNo += amount;
+        }
+
+        document.getElementById('bet-amount').value = '';
+        updateUI();
+        alert("¡Apuesta registrada! El mercado y las cuotas se han reajustado.");
+    }
+
+    updateUI();
+</script>
+
+</body>
+</html>
